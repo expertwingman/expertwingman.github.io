@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Pratinjau Dokumen DOCX</title>
+    <!-- Memasukkan library mammoth.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #docx-content {
+            line-height: 1.6;
+        }
+        #docx-content h1, #docx-content h2, #docx-content h3 {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 Isi Dokumen</h1>
+        <div id="docx-content">Sedang memuat...</div>
+    </div>
+
+    <script>
+        window.onload = function () {
+            const fileUrl = 'my-document.docx'; // Sesuaikan dengan nama file kamu
+
+            fetch(fileUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Gagal memuat file: ${response.statusText}`);
+                    }
+                    return response.arrayBuffer(); // Ubah response menjadi ArrayBuffer
+                })
+                .then(arrayBuffer => {
+                    // Konversi file DOCX menjadi HTML
+                    return mammoth.convertToHtml({ arrayBuffer: arrayBuffer });
+                })
+                .then(result => {
+                    // Masukkan hasil HTML ke dalam container
+                    document.getElementById('docx-content').innerHTML = result.value;
+                    if (result.messages.length > 0) {
+                        console.warn('Pesan saat konversi:', result.messages);
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('docx-content').innerHTML = `<p style="color:red;">Gagal memuat atau mengonversi dokumen: ${error.message}</p>`;
+                    console.error('Error:', error);
+                });
+        };
+    </script>
+</body>
+</html>
